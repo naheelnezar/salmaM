@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر البرق والمغناطيس الفضائي ⚡🧲</title>
+    <style>
+        :root {
+            --primary: #4a148c;
+            --secondary: #00e676;
+            --accent: #ffea00;
+            --danger: #ff1744;
+            --bg-dark: #1a237e;
+            --modal-bg: #222530;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle, #283593, #0f172a);
+            color: white;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--accent);
+            text-shadow: 0 0 12px rgba(255, 234, 0, 0.4);
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #f5f5f5;
+            margin: 10px 0;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            max-width: 380px;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            margin: 15px 0;
+            text-align: center;
+            outline: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: #222;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(45deg, #00e676, #00b0ff);
+            color: #000;
+            border: none;
+            padding: 14px 30px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 230, 118, 0.3);
+            transition: 0.3s all;
+            width: auto;
+            max-width: 100%;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+        }
+
+        /* --- تحديث ساحة اللعبة لمنع التداخل والبعثرة الظاهرة في image_7805fc.jpg --- */
+        .game-canvas {
+            background: #11121a;
+            border: 2px dashed var(--accent);
+            border-radius: 16px;
+            min-height: 250px;
+            margin: 15px 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            padding: 15px;
+            /* استخدام توزيع شبكي مرن ومرتب عمودياً وأفقياً بدلاً من التموضع العشوائي المطلق */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px; 
+        }
+
+        .game-item {
+            font-size: 15px; 
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, opacity 0.2s;
+            user-select: none;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 10px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-item:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+            border-color: var(--accent);
+        }
+
+        .scenario-box {
+            background: rgba(0,0,0,0.5);
+            padding: 16px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-right: 5px solid var(--secondary);
+            text-align: right;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .option-btn, .quiz-option {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: right;
+            line-height: 1.4;
+            transition: 0.2s all;
+            width: 100%;
+            display: block;
+        }
+
+        .option-btn:hover, .quiz-option:hover {
+            background: linear-gradient(90deg, var(--primary), #311b92);
+            border-color: var(--accent);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 9999; padding: 15px;
+        }
+
+        .modal-card {
+            background: var(--modal-bg);
+            border: 3px solid var(--secondary);
+            border-radius: 20px;
+            padding: 25px 20px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .modal-card.type-error { border-color: var(--danger); }
+        .modal-icon { font-size: 45px; margin-bottom: 10px; }
+        .modal-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+        .modal-text { font-size: 15px; margin-bottom: 20px; line-height: 1.5; color: #b0bec5; }
+        
+        .modal-btn {
+            background: var(--secondary); color: black; padding: 12px 30px;
+            border: none; border-radius: 50px; font-weight: bold; font-size: 15px; cursor: pointer;
+            width: 100%;
+        }
+        .modal-card.type-error .modal-btn { background: var(--danger); color: white; }
+
+        .certificate {
+            background: white;
+            color: #333;
+            padding: 25px 15px;
+            border-radius: 14px;
+            border: 8px double #1565c0; 
+            background-image: linear-gradient(135deg, #ffffff, #e3f2fd); 
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-top: 20px;
+            word-wrap: break-word;
+        }
+
+        .certificate h2 {
+            color: #0d47a1; 
+            text-shadow: none;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .highlight-blue {
+            color: #1565c0;
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin: 12px 0;
+        }
+
+        .student-name {
+            font-size: 24px;
+            color: #1a237e;
+            font-weight: bold;
+            border-bottom: 2px dashed #1565c0;
+            display: inline-block;
+            padding: 0 15px;
+            margin: 10px 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge {
+            font-size: 40px;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), #00b0ff);
+            transition: width 0.5s ease;
+        }
+
+        .cert-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .cert-controls button {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-modal-overlay" class="modal-overlay">
+        <div id="custom-modal-card" class="modal-card">
+            <div id="modal-icon" class="modal-icon">🎉</div>
+            <div id="modal-title" class="modal-title">رائع يا بطل!</div>
+            <div id="modal-text" class="modal-text">نص الإرشاد التعليمي...</div>
+            <button id="modal-btn" class="modal-btn" onclick="closeModal()">متابعة الرحلة المشوقة 🚀</button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div id="screen-welcome" class="screen active">
+            <h1>مختبر البرق والمغناطيس الفضائي ⚡🧲</h1>
+            <p>مرحباً بك يا بطل العلوم في مغامرتك الرقمية الممتعة! أدخل اسمك الكريم لتنطلق معنا في التحدي وتوثيق شهادتك:</p>
+            <input type="text" id="student-name-input" placeholder="اكتب اسمك الثلاثي هنا..." autocomplete="off">
+            <br>
+            <button onclick="startAdventure()">دخول المختبر والبدء 🚀</button>
+        </div>
+
+        <!-- المرحلة الأولى: أصبحت الآن منسقة ومستحيلة التداخل -->
+        <div id="screen-game1" class="screen">
+            <div class="progress-bar"><div class="progress-fill" style="width: 25%"></div></div>
+            <h2>المرحلة 1: صياد المواد المغناطيسية 🧲</h2>
+            <p>انقر بسرعة على <b>المواد المغناطيسية فقط</b> لتجذبها للمولد وتشحنه بالطاقة!</p>
+            <div style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">القطع المجمعة: <span id="score1" style="color: var(--accent);">0</span> / 5</div>
+            <div class="game-canvas" id="canvas1"></div>
+        </div>
+
+        <div id="screen-game2" class="screen">
+            <div class="progress-bar"><div class="progress-fill" style="width: 50%"></div></div>
+            <h2>المرحلة 2: مفتش السلامة المنزلي 🏠⚡</h2>
+            <p>رادارك الذكي اكتشف سلوكيات خاطئة بالمنزل! اختر التصرف السليم لإنقاذ الموقف:</p>
+            <div class="scenario-box" id="scenario-text">جاري فحص الموقف المنزلي...</div>
+            <div class="options-grid" id="scenario-options"></div>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="progress-bar"><div class="progress-fill" style="width: 75%"></div></div>
+            <h2>التحدي النهائي: اختبار عباقرة الصف السادس 🧠</h2>
+            <p id="quiz-question-number" style="color: var(--accent); font-weight: bold; font-size: 0.95rem;">السؤال 1 من 3</p>
+            <div class="scenario-box" id="quiz-question-text">جاري صياغة السؤال المعرفي...</div>
+            <div id="quiz-options-container" class="options-grid"></div>
+        </div>
+
+        <div id="screen-certificate" class="screen">
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+            <h2 style="color: var(--secondary); font-size: 1.6rem;">🎉 مبارك الإنجاز والتميز يا بطل! 🎉</h2>
+            <p>لقد تخطيت كافة المهام وحميت منزلك بنجاح. استحققت هذه الشهادة المعتمدة:</p>
+            
+            <div class="certificate" id="print-area">
+                <h2>شهادة تميز واجتياز في العلوم</h2>
+                <p>تشهد مدرسة المبتكرين الرقمية بأن العالم الصغير والمكتشف البطل:</p>
+                <div class="student-name" id="cert-name">اسم الطالب</div>
+                <p class="highlight-blue">قد اجتاز بنجاح وتفوق مبهر كل تحديات وحدة (التمغنط والكهرباء الآمنة في المنزل)</p>
+                <p style="font-size: 0.9rem; color: #444;">وأصبح مؤهلاً ومستشاراً للأمن والسلامة الكهربائية والمغناطيسية في بيئته! ⚡🧲</p>
+                <div class="badge">🏆🎖️</div>
+                <div style="margin-top: 15px; font-size: 11px; color: #666; font-weight: bold;">العام الدراسي: 2026م | وثيقة رقمية نشطة</div>
+            </div>
+            
+            <div class="cert-controls">
+                <button onclick="window.print()" style="background: linear-gradient(45deg, #1565c0, #00b0ff); color: white;">🖨️ طباعة أو حفظ الشهادة</button>
+                <button onclick="location.reload()" style="background: #555; color: white;">إعادة تشغيل اللعبة 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let studentName = "";
+        let scorePhase1 = 0;
+        let currentScenario = 0;
+        let currentQuizIndex = 0;
+        let activeModalCallback = null;
+
+        function showCustomModal(title, text, icon, isError, callback) {
+            const overlay = document.getElementById('custom-modal-overlay');
+            const card = document.getElementById('custom-modal-card');
+            const btn = document.getElementById('modal-btn');
+            
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-text').innerText = text;
+            document.getElementById('modal-icon').innerText = icon;
+            
+            if(isError) {
+                card.className = "modal-card type-error";
+                btn.innerText = "أفهم ذلك، سأحاول مجدداً 🔄";
+            } else {
+                card.className = "modal-card";
+                btn.innerText = "متابعة الرحلة المشوقة 🚀";
+            }
+            
+            activeModalCallback = callback;
+            overlay.style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal-overlay').style.display = "none";
+            if(activeModalCallback) {
+                const callbackToExecute = activeModalCallback;
+                activeModalCallback = null;
+                callbackToExecute();
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startAdventure() {
+            const input = document.getElementById('student-name-input').value.trim();
+            if(input === "") {
+                showCustomModal("تنبيه هام ✍️", "يرجى تدوين اسمك أولاً لنتمكن من حفر اسمك على لوحة الشهادة النهائية!", "📝", false, null);
+                return;
+            }
+            studentName = input;
+            showScreen('screen-game1');
+            initPhase1();
+        }
+
+        const itemsData = [
+            { text: "📎 مسمار حديد", isMagnetic: true },
+            { text: "🔑 مفتاح فولاذي", isMagnetic: true },
+            { text: "✏️ قلم خشب", isMagnetic: false },
+            { text: "🪙 عملة معدنية", isMagnetic: true },
+            { text: "📏 مسطرة بلاستيك", isMagnetic: false },
+            { text: "🥤 كوب زجاجي", isMagnetic: false },
+            { text: "🧷 دبوس ورق", isMagnetic: true },
+            { text: "🥫 علبة حديد", isMagnetic: true }
+        ];
+
+        // مصفوفة ألوان عشوائية خفيفة لمنح البطاقات مظهراً تفاعلياً جميلاً ومميزاً
+        const bgColors = ["rgba(255,255,255,0.12)", "rgba(255,255,255,0.08)", "rgba(255,255,255,0.15)"];
+
+        function initPhase1() {
+            const canvas = document.getElementById('canvas1');
+            canvas.innerHTML = "";
+            scorePhase1 = 0;
+            document.getElementById('score1').innerText = scorePhase1;
+
+            // خلط العناصر بشكل عشوائي في كل مرة لضمان التجديد بدون تداخل أسطر الكود
+            const shuffledItems = [...itemsData].sort(() => Math.random() - 0.5);
+
+            shuffledItems.forEach(item => {
+                let div = document.createElement('div');
+                div.className = "game-item";
+                div.innerText = item.text;
+                div.style.background = bgColors[Math.floor(Math.random() * bgColors.length)];
+                
+                div.onclick = function() {
+                    if(item.isMagnetic) {
+                        scorePhase1++;
+                        document.getElementById('score1').innerText = scorePhase1;
+                        div.style.transform = "scale(0)";
+                        div.style.opacity = "0";
+                        setTimeout(() => div.remove(), 200);
+                        
+                        if(scorePhase1 >= 5) {
+                            showCustomModal("قوة مغناطيسية هائلة! 🧲", "رائع! قمت بفرز وجذب العناصر المغناطيسية بنجاح وشحن المولد. دعنا ننتقل لفحص أمان المنزل السلوكي.", "⚡", false, () => {
+                                showScreen('screen-game2');
+                                initPhase2();
+                            });
+                        }
+                    } else {
+                        showCustomModal("عنصر غير مغناطيسي! ❌", `احذر يا بطل، مادة (${item.text}) عازلة لا تنجذب للمغناطيس!`, "💡", true, null);
+                    }
+                };
+                canvas.appendChild(div);
+            });
+        }
+
+        const scenarios = [
+            {
+                text: "رأيت شقيقك الأصغر يمسك مسماراً حديدياً مدبباً ويحاول إدخاله داخل مقبس الكهرباء المكشوف، ما العمل؟",
+                options: [
+                    { text: "أمنعه فوراً وبحزم وأفهمه أن الحديد موصل سريع للكهرباء وقد يعرضه لصعقة خطيرة.", correct: true },
+                    { text: "أتركه يجرب طالما أنه لا يلمس الأسلاك النحاسية الداخلية بيده مباشرة.", correct: false }
+                ]
+            },
+            {
+                text: "خرجت من الحمام ويدك مبللة ببعض الماء وتريد فصل شاحن جهازك اللوحي من القابس الحائطي، ما هو التصرف السليم؟",
+                options: [
+                    { text: "أقوم بتجفيف يدي تماماً وبشكل جاف بالمنشفة أولاً قبل لمس أي مقبس لحمايتي من الصعق المائي.", correct: true },
+                    { text: "أسحبه بسرعة مفرطة فالماء خفيف على سطح يدي ولن ينقل أي تيار خلال جزء من الثانية.", correct: false }
+                ]
+            },
+            {
+                text: "لاحظت أن مشتركاً كهربائياً واحداً في المطبخ متصل به ثلاجة، ومكواة، وميكروويف في نفس الوقت والأسلاك ساخنة، ما الخطر؟",
+                options: [
+                    { text: "هذا تحميل زائد وخطير قد يؤدي لصهر المادة العازلة ونشوب حريق كهربائي لا قدر الله.", correct: true },
+                    { text: "لا يوجد خطر، فالمشترك يقوم بتنظيم الأحمال تلقائياً وتوزيع الحرارة بالتساوي.", correct: false }
+                ]
+            }
+        ];
+
+        function initPhase2() {
+            if(currentScenario >= scenarios.length) {
+                showCustomModal("مفتش السلامة العبقري! 🏠", "إجابات وقائية ممتازة. لقد حسمت قرارات الأمان وحميت عائلتك. حان وقت التحدي المعرفي النهائي!", "🏆", false, () => {
+                    showScreen('screen-quiz');
+                    initQuiz();
+                });
+                return;
+            }
+
+            const current = scenarios[currentScenario];
+            document.getElementById('scenario-text').innerText = current.text;
+            const optionsContainer = document.getElementById('scenario-options');
+            optionsContainer.innerHTML = "";
+
+            current.options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt.text;
+                btn.onclick = function() {
+                    if(opt.correct) {
+                        showCustomModal("تصرف وقائي ذكي! ✅", "أصبت الهدف، سلوكك يدل على وعيك الكبير بأسس السلامة المنزلية.", "🌟", false, () => {
+                            currentScenario++;
+                            initPhase2();
+                        });
+                    } else {
+                        showCustomModal("سلوك عالي الخطورة! ⚠️", "احذر بشدة! هذا السلوك قد يسبب صدمات كهربائية، أعد التفكير لتجد الخيار الأكثر أماناً.", "❌", true, null);
+                    }
+                };
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        const quizQuestions = [
+            {
+                q: "تحويل مسمار حديدي إلى مغناطيس مؤقت نتيجة دلكه بقطب مغناطيسي طبيعي لمرات متعددة وفي اتجاه واحد يُعرف بـ:",
+                options: ["التمغنط عن طريق الدلك", "التمغنط عن طريق التيار الكهربائي", "التمغنط بفعل الحرارة العالية"],
+                correct: 0
+            },
+            {
+                q: "المادة التي تُصنع منها التغطية الخارجية للأسلاك والتوصيلات لحمايتنا من خطر ملامسة التيار المباشر هي:",
+                options: ["معادن لينة كالنحاس والألومنيوم الموصل", "مواد عازلة قوية تمنع الصعق كالبلاستيك والمطاط", "مواد كربونية صلبة موصلة"],
+                correct: 1
+            },
+            {
+                q: "في حال حدوث ماس كهربائي مفاجئ أو انبعاث رائحة حريق من الأجهزة، الإجراء الفوري والأكثر أماناً كخطوة أولى هو:",
+                options: ["سكب الماء بكثافة فوق الجهاز لإخماد الدخان", "فصل التيار الكهربائي بالكامل من المفتاح الرئيسي للمنزل (العداد)", "الانتظار والبحث عن مصدر الخلل دون قطع الكهرباء"],
+                correct: 1
+            }
+        ];
+
+        function initQuiz() {
+            if(currentQuizIndex >= quizQuestions.length) {
+                document.getElementById('cert-name').innerText = studentName;
+                showScreen('screen-certificate');
+                return;
+            }
+
+            document.getElementById('quiz-question-number').innerText = `السؤال ${currentQuizIndex + 1} من ${quizQuestions.length}`;
+            const currentQ = quizQuestions[currentQuizIndex];
+            document.getElementById('quiz-question-text').innerText = currentQ.q;
+
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = "";
+
+            currentQ.options.forEach((opt, idx) => {
+                let div = document.createElement('div');
+                div.className = "quiz-option";
+                div.innerText = opt;
+                div.onclick = function() {
+                    if(idx === currentQ.correct) {
+                        showCustomModal("إجابة علمية صحيحة! 🎉", "ممتاز جداً! معلوماتك الدراسية ثابتة وقوية.", "💎", false, () => {
+                            currentQuizIndex++;
+                            initQuiz();
+                        });
+                    } else {
+                        showCustomModal("إجابة غير دقيقة! ❌", `للأسف الإجابة خاطئة. الإجابة الصحيحة هي: (${currentQ.options[currentQ.correct]})`, "💡", true, () => {
+                            currentQuizIndex++;
+                            initQuiz();
+                        });
+                    }
+                };
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
